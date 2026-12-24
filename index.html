@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Turnos 2027" />
+  <title>Mi Cuadrante 2027</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 1.5rem;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff;
+      padding: 1.75rem;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(31, 56, 100, 0.10);
+      max-width: 440px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+      color: #1f3864;
+      text-align: center;
+    }
+    p.sub {
+      margin: 0 0 1.4rem;
+      color: #64748b;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    input[type="date"], button {
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+    }
+    button {
+      margin-top: 0.7rem;
+      background: #1f3864;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #0f766e;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .toggle {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.9rem;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    .resultado {
+      margin-top: 1.4rem;
+      padding: 1.3rem 1rem;
+      border-radius: 14px;
+      background: #edf2f8;
+      text-align: center;
+      transition: background 0.2s ease;
+    }
+    .resultado.M { background: #fff2cc; color: #7f6000; }
+    .resultado.T { background: #fce4d6; color: #833c0c; }
+    .resultado.N { background: #d9e1f2; color: #1f3864; }
+    .resultado.V { background: #e2efda; color: #385723; }
+    .resultado.D { background: #f2f2f2; color: #334155; }
+    .meta {
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+    .turno {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 0.3rem;
+    }
+    .transcript {
+      margin-top: 0.55rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Cuadrante 2027</h1>
+    <p class="sub">Daniel Zapico Fernández</p>
+
+    <input id="fecha" type="date" value="2027-01-01" min="2027-01-01" max="2027-12-31" />
+    <button id="btn" type="button">Consultar fecha</button>
+    <button id="btnVoz" class="secondary" type="button">🎤 Preguntar por voz</button>
+
+    <label class="toggle">
+      <input id="leerVoz" type="checkbox" checked />
+      Leer respuesta en voz alta
+    </label>
+
+    <div id="box" class="resultado D">
+      <div id="meta" class="meta"></div>
+      <div id="turno" class="turno"></div>
+      <div id="transcript" class="transcript"></div>
+    </div>
+  </div>
+
+  <script>
+    const CALENDARIO = {"2027-01-01": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-01-02": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-01-03": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-01-04": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-01-05": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-01-06": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-01-07": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-01-08": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-01-09": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-01-10": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-01-11": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-01-12": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-01-13": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-01-14": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-01-15": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}, "2027-01-16": {"d": "Sábado", "c": "T", "t": "Primera tarde"}, "2027-01-17": {"d": "Domingo", "c": "T", "t": "Segunda tarde"}, "2027-01-18": {"d": "Lunes", "c": "N", "t": "Primera noche"}, "2027-01-19": {"d": "Martes", "c": "N", "t": "Segunda noche"}, "2027-01-20": {"d": "Miércoles", "c": "D", "t": "Primer descanso"}, "2027-01-21": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-01-22": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-01-23": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-01-24": {"d": "Domingo", "c": "M", "t": "Primera mañana"}, "2027-01-25": {"d": "Lunes", "c": "M", "t": "Segunda mañana"}, "2027-01-26": {"d": "Martes", "c": "T", "t": "Primera tarde"}, "2027-01-27": {"d": "Miércoles", "c": "T", "t": "Segunda tarde"}, "2027-01-28": {"d": "Jueves", "c": "N", "t": "Primera noche"}, "2027-01-29": {"d": "Viernes", "c": "N", "t": "Segunda noche"}, "2027-01-30": {"d": "Sábado", "c": "D", "t": "Primer descanso"}, "2027-01-31": {"d": "Domingo", "c": "D", "t": "Segundo descanso"}, "2027-02-01": {"d": "Lunes", "c": "D", "t": "Tercer descanso"}, "2027-02-02": {"d": "Martes", "c": "D", "t": "Cuarto descanso"}, "2027-02-03": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-02-04": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-02-05": {"d": "Viernes", "c": "T", "t": "Primera tarde"}, "2027-02-06": {"d": "Sábado", "c": "T", "t": "Segunda tarde"}, "2027-02-07": {"d": "Domingo", "c": "N", "t": "Primera noche"}, "2027-02-08": {"d": "Lunes", "c": "N", "t": "Segunda noche"}, "2027-02-09": {"d": "Martes", "c": "D", "t": "Primer descanso"}, "2027-02-10": {"d": "Miércoles", "c": "D", "t": "Segundo descanso"}, "2027-02-11": {"d": "Jueves", "c": "D", "t": "Tercer descanso"}, "2027-02-12": {"d": "Viernes", "c": "D", "t": "Cuarto descanso"}, "2027-02-13": {"d": "Sábado", "c": "M", "t": "Primera mañana"}, "2027-02-14": {"d": "Domingo", "c": "M", "t": "Segunda mañana"}, "2027-02-15": {"d": "Lunes", "c": "T", "t": "Primera tarde"}, "2027-02-16": {"d": "Martes", "c": "T", "t": "Segunda tarde"}, "2027-02-17": {"d": "Miércoles", "c": "N", "t": "Primera noche"}, "2027-02-18": {"d": "Jueves", "c": "N", "t": "Segunda noche"}, "2027-02-19": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-02-20": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-02-21": {"d": "Domingo", "c": "D", "t": "Tercer descanso"}, "2027-02-22": {"d": "Lunes", "c": "D", "t": "Cuarto descanso"}, "2027-02-23": {"d": "Martes", "c": "M", "t": "Primera mañana"}, "2027-02-24": {"d": "Miércoles", "c": "M", "t": "Segunda mañana"}, "2027-02-25": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-02-26": {"d": "Viernes", "c": "T", "t": "Segunda tarde"}, "2027-02-27": {"d": "Sábado", "c": "N", "t": "Primera noche"}, "2027-02-28": {"d": "Domingo", "c": "N", "t": "Segunda noche"}, "2027-03-01": {"d": "Lunes", "c": "D", "t": "Primer descanso"}, "2027-03-02": {"d": "Martes", "c": "D", "t": "Segundo descanso"}, "2027-03-03": {"d": "Miércoles", "c": "D", "t": "Tercer descanso"}, "2027-03-04": {"d": "Jueves", "c": "D", "t": "Cuarto descanso"}, "2027-03-05": {"d": "Viernes", "c": "M", "t": "Primera mañana"}, "2027-03-06": {"d": "Sábado", "c": "M", "t": "Segunda mañana"}, "2027-03-07": {"d": "Domingo", "c": "T", "t": "Primera tarde"}, "2027-03-08": {"d": "Lunes", "c": "T", "t": "Segunda tarde"}, "2027-03-09": {"d": "Martes", "c": "N", "t": "Primera noche"}, "2027-03-10": {"d": "Miércoles", "c": "N", "t": "Segunda noche"}, "2027-03-11": {"d": "Jueves", "c": "D", "t": "Primer descanso"}, "2027-03-12": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-03-13": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-03-14": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-03-15": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-03-16": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-03-17": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-03-18": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-03-19": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-03-20": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-03-21": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-03-22": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-03-23": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-03-24": {"d": "Miércoles", "c": "D", "t": "Cuarto descanso"}, "2027-03-25": {"d": "Jueves", "c": "M", "t": "Primera mañana"}, "2027-03-26": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}, "2027-03-27": {"d": "Sábado", "c": "T", "t": "Primera tarde"}, "2027-03-28": {"d": "Domingo", "c": "T", "t": "Segunda tarde"}, "2027-03-29": {"d": "Lunes", "c": "N", "t": "Primera noche"}, "2027-03-30": {"d": "Martes", "c": "N", "t": "Segunda noche"}, "2027-03-31": {"d": "Miércoles", "c": "D", "t": "Primer descanso"}, "2027-04-01": {"d": "Jueves", "c": "D", "t": "Segundo descanso"}, "2027-04-02": {"d": "Viernes", "c": "D", "t": "Tercer descanso"}, "2027-04-03": {"d": "Sábado", "c": "D", "t": "Cuarto descanso"}, "2027-04-04": {"d": "Domingo", "c": "M", "t": "Primera mañana"}, "2027-04-05": {"d": "Lunes", "c": "M", "t": "Segunda mañana"}, "2027-04-06": {"d": "Martes", "c": "T", "t": "Primera tarde"}, "2027-04-07": {"d": "Miércoles", "c": "T", "t": "Segunda tarde"}, "2027-04-08": {"d": "Jueves", "c": "N", "t": "Primera noche"}, "2027-04-09": {"d": "Viernes", "c": "N", "t": "Segunda noche"}, "2027-04-10": {"d": "Sábado", "c": "D", "t": "Primer descanso"}, "2027-04-11": {"d": "Domingo", "c": "D", "t": "Segundo descanso"}, "2027-04-12": {"d": "Lunes", "c": "D", "t": "Tercer descanso"}, "2027-04-13": {"d": "Martes", "c": "D", "t": "Cuarto descanso"}, "2027-04-14": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-04-15": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-04-16": {"d": "Viernes", "c": "T", "t": "Primera tarde"}, "2027-04-17": {"d": "Sábado", "c": "T", "t": "Segunda tarde"}, "2027-04-18": {"d": "Domingo", "c": "N", "t": "Primera noche"}, "2027-04-19": {"d": "Lunes", "c": "N", "t": "Segunda noche"}, "2027-04-20": {"d": "Martes", "c": "D", "t": "Primer descanso"}, "2027-04-21": {"d": "Miércoles", "c": "D", "t": "Segundo descanso"}, "2027-04-22": {"d": "Jueves", "c": "D", "t": "Tercer descanso"}, "2027-04-23": {"d": "Viernes", "c": "D", "t": "Cuarto descanso"}, "2027-04-24": {"d": "Sábado", "c": "M", "t": "Primera mañana"}, "2027-04-25": {"d": "Domingo", "c": "M", "t": "Segunda mañana"}, "2027-04-26": {"d": "Lunes", "c": "T", "t": "Primera tarde"}, "2027-04-27": {"d": "Martes", "c": "T", "t": "Segunda tarde"}, "2027-04-28": {"d": "Miércoles", "c": "N", "t": "Primera noche"}, "2027-04-29": {"d": "Jueves", "c": "N", "t": "Segunda noche"}, "2027-04-30": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-05-01": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-05-02": {"d": "Domingo", "c": "D", "t": "Tercer descanso"}, "2027-05-03": {"d": "Lunes", "c": "D", "t": "Cuarto descanso"}, "2027-05-04": {"d": "Martes", "c": "M", "t": "Primera mañana"}, "2027-05-05": {"d": "Miércoles", "c": "M", "t": "Segunda mañana"}, "2027-05-06": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-05-07": {"d": "Viernes", "c": "T", "t": "Segunda tarde"}, "2027-05-08": {"d": "Sábado", "c": "N", "t": "Primera noche"}, "2027-05-09": {"d": "Domingo", "c": "N", "t": "Segunda noche"}, "2027-05-10": {"d": "Lunes", "c": "D", "t": "Primer descanso"}, "2027-05-11": {"d": "Martes", "c": "D", "t": "Segundo descanso"}, "2027-05-12": {"d": "Miércoles", "c": "D", "t": "Tercer descanso"}, "2027-05-13": {"d": "Jueves", "c": "D", "t": "Cuarto descanso"}, "2027-05-14": {"d": "Viernes", "c": "M", "t": "Primera mañana"}, "2027-05-15": {"d": "Sábado", "c": "M", "t": "Segunda mañana"}, "2027-05-16": {"d": "Domingo", "c": "T", "t": "Primera tarde"}, "2027-05-17": {"d": "Lunes", "c": "T", "t": "Segunda tarde"}, "2027-05-18": {"d": "Martes", "c": "N", "t": "Primera noche"}, "2027-05-19": {"d": "Miércoles", "c": "N", "t": "Segunda noche"}, "2027-05-20": {"d": "Jueves", "c": "D", "t": "Primer descanso"}, "2027-05-21": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-05-22": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-05-23": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-05-24": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-05-25": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-05-26": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-05-27": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-05-28": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-05-29": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-05-30": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-05-31": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-06-01": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-06-02": {"d": "Miércoles", "c": "D", "t": "Cuarto descanso"}, "2027-06-03": {"d": "Jueves", "c": "M", "t": "Primera mañana"}, "2027-06-04": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}, "2027-06-05": {"d": "Sábado", "c": "T", "t": "Primera tarde"}, "2027-06-06": {"d": "Domingo", "c": "T", "t": "Segunda tarde"}, "2027-06-07": {"d": "Lunes", "c": "N", "t": "Primera noche"}, "2027-06-08": {"d": "Martes", "c": "N", "t": "Segunda noche"}, "2027-06-09": {"d": "Miércoles", "c": "D", "t": "Primer descanso"}, "2027-06-10": {"d": "Jueves", "c": "D", "t": "Segundo descanso"}, "2027-06-11": {"d": "Viernes", "c": "D", "t": "Tercer descanso"}, "2027-06-12": {"d": "Sábado", "c": "D", "t": "Cuarto descanso"}, "2027-06-13": {"d": "Domingo", "c": "M", "t": "Primera mañana"}, "2027-06-14": {"d": "Lunes", "c": "M", "t": "Segunda mañana"}, "2027-06-15": {"d": "Martes", "c": "T", "t": "Primera tarde"}, "2027-06-16": {"d": "Miércoles", "c": "T", "t": "Segunda tarde"}, "2027-06-17": {"d": "Jueves", "c": "N", "t": "Primera noche"}, "2027-06-18": {"d": "Viernes", "c": "N", "t": "Segunda noche"}, "2027-06-19": {"d": "Sábado", "c": "D", "t": "Primer descanso"}, "2027-06-20": {"d": "Domingo", "c": "D", "t": "Segundo descanso"}, "2027-06-21": {"d": "Lunes", "c": "D", "t": "Tercer descanso"}, "2027-06-22": {"d": "Martes", "c": "D", "t": "Cuarto descanso"}, "2027-06-23": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-06-24": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-06-25": {"d": "Viernes", "c": "T", "t": "Primera tarde"}, "2027-06-26": {"d": "Sábado", "c": "T", "t": "Segunda tarde"}, "2027-06-27": {"d": "Domingo", "c": "N", "t": "Primera noche"}, "2027-06-28": {"d": "Lunes", "c": "N", "t": "Segunda noche"}, "2027-06-29": {"d": "Martes", "c": "D", "t": "Primer descanso"}, "2027-06-30": {"d": "Miércoles", "c": "D", "t": "Segundo descanso"}, "2027-07-01": {"d": "Jueves", "c": "D", "t": "Tercer descanso"}, "2027-07-02": {"d": "Viernes", "c": "D", "t": "Cuarto descanso"}, "2027-07-03": {"d": "Sábado", "c": "M", "t": "Primera mañana"}, "2027-07-04": {"d": "Domingo", "c": "M", "t": "Segunda mañana"}, "2027-07-05": {"d": "Lunes", "c": "T", "t": "Primera tarde"}, "2027-07-06": {"d": "Martes", "c": "T", "t": "Segunda tarde"}, "2027-07-07": {"d": "Miércoles", "c": "N", "t": "Primera noche"}, "2027-07-08": {"d": "Jueves", "c": "N", "t": "Segunda noche"}, "2027-07-09": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-07-10": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-07-11": {"d": "Domingo", "c": "D", "t": "Tercer descanso"}, "2027-07-12": {"d": "Lunes", "c": "D", "t": "Cuarto descanso"}, "2027-07-13": {"d": "Martes", "c": "M", "t": "Primera mañana"}, "2027-07-14": {"d": "Miércoles", "c": "M", "t": "Segunda mañana"}, "2027-07-15": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-07-16": {"d": "Viernes", "c": "T", "t": "Segunda tarde"}, "2027-07-17": {"d": "Sábado", "c": "N", "t": "Primera noche"}, "2027-07-18": {"d": "Domingo", "c": "N", "t": "Segunda noche"}, "2027-07-19": {"d": "Lunes", "c": "D", "t": "Primer descanso"}, "2027-07-20": {"d": "Martes", "c": "D", "t": "Segundo descanso"}, "2027-07-21": {"d": "Miércoles", "c": "D", "t": "Tercer descanso"}, "2027-07-22": {"d": "Jueves", "c": "D", "t": "Cuarto descanso"}, "2027-07-23": {"d": "Viernes", "c": "M", "t": "Primera mañana"}, "2027-07-24": {"d": "Sábado", "c": "M", "t": "Segunda mañana"}, "2027-07-25": {"d": "Domingo", "c": "T", "t": "Primera tarde"}, "2027-07-26": {"d": "Lunes", "c": "T", "t": "Segunda tarde"}, "2027-07-27": {"d": "Martes", "c": "N", "t": "Primera noche"}, "2027-07-28": {"d": "Miércoles", "c": "N", "t": "Segunda noche"}, "2027-07-29": {"d": "Jueves", "c": "D", "t": "Primer descanso"}, "2027-07-30": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-07-31": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-08-01": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-08-02": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-08-03": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-08-04": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-08-05": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-08-06": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-08-07": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-08-08": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-08-09": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-08-10": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-08-11": {"d": "Miércoles", "c": "D", "t": "Cuarto descanso"}, "2027-08-12": {"d": "Jueves", "c": "M", "t": "Primera mañana"}, "2027-08-13": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}, "2027-08-14": {"d": "Sábado", "c": "T", "t": "Primera tarde"}, "2027-08-15": {"d": "Domingo", "c": "T", "t": "Segunda tarde"}, "2027-08-16": {"d": "Lunes", "c": "N", "t": "Primera noche"}, "2027-08-17": {"d": "Martes", "c": "N", "t": "Segunda noche"}, "2027-08-18": {"d": "Miércoles", "c": "V", "t": "Vacaciones"}, "2027-08-19": {"d": "Jueves", "c": "V", "t": "Vacaciones"}, "2027-08-20": {"d": "Viernes", "c": "V", "t": "Vacaciones"}, "2027-08-21": {"d": "Sábado", "c": "V", "t": "Vacaciones"}, "2027-08-22": {"d": "Domingo", "c": "V", "t": "Vacaciones"}, "2027-08-23": {"d": "Lunes", "c": "V", "t": "Vacaciones"}, "2027-08-24": {"d": "Martes", "c": "V", "t": "Vacaciones"}, "2027-08-25": {"d": "Miércoles", "c": "V", "t": "Vacaciones"}, "2027-08-26": {"d": "Jueves", "c": "V", "t": "Vacaciones"}, "2027-08-27": {"d": "Viernes", "c": "V", "t": "Vacaciones"}, "2027-08-28": {"d": "Sábado", "c": "V", "t": "Vacaciones"}, "2027-08-29": {"d": "Domingo", "c": "V", "t": "Vacaciones"}, "2027-08-30": {"d": "Lunes", "c": "V", "t": "Vacaciones"}, "2027-08-31": {"d": "Martes", "c": "V", "t": "Vacaciones"}, "2027-09-01": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-09-02": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-09-03": {"d": "Viernes", "c": "T", "t": "Primera tarde"}, "2027-09-04": {"d": "Sábado", "c": "V", "t": "Vacaciones"}, "2027-09-05": {"d": "Domingo", "c": "V", "t": "Vacaciones"}, "2027-09-06": {"d": "Lunes", "c": "V", "t": "Vacaciones"}, "2027-09-07": {"d": "Martes", "c": "V", "t": "Vacaciones"}, "2027-09-08": {"d": "Miércoles", "c": "V", "t": "Vacaciones"}, "2027-09-09": {"d": "Jueves", "c": "V", "t": "Vacaciones"}, "2027-09-10": {"d": "Viernes", "c": "V", "t": "Vacaciones"}, "2027-09-11": {"d": "Sábado", "c": "M", "t": "Primera mañana"}, "2027-09-12": {"d": "Domingo", "c": "M", "t": "Segunda mañana"}, "2027-09-13": {"d": "Lunes", "c": "T", "t": "Primera tarde"}, "2027-09-14": {"d": "Martes", "c": "T", "t": "Segunda tarde"}, "2027-09-15": {"d": "Miércoles", "c": "N", "t": "Primera noche"}, "2027-09-16": {"d": "Jueves", "c": "N", "t": "Segunda noche"}, "2027-09-17": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-09-18": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-09-19": {"d": "Domingo", "c": "D", "t": "Tercer descanso"}, "2027-09-20": {"d": "Lunes", "c": "D", "t": "Cuarto descanso"}, "2027-09-21": {"d": "Martes", "c": "M", "t": "Primera mañana"}, "2027-09-22": {"d": "Miércoles", "c": "M", "t": "Segunda mañana"}, "2027-09-23": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-09-24": {"d": "Viernes", "c": "T", "t": "Segunda tarde"}, "2027-09-25": {"d": "Sábado", "c": "N", "t": "Primera noche"}, "2027-09-26": {"d": "Domingo", "c": "N", "t": "Segunda noche"}, "2027-09-27": {"d": "Lunes", "c": "D", "t": "Primer descanso"}, "2027-09-28": {"d": "Martes", "c": "D", "t": "Segundo descanso"}, "2027-09-29": {"d": "Miércoles", "c": "D", "t": "Tercer descanso"}, "2027-09-30": {"d": "Jueves", "c": "D", "t": "Cuarto descanso"}, "2027-10-01": {"d": "Viernes", "c": "M", "t": "Primera mañana"}, "2027-10-02": {"d": "Sábado", "c": "M", "t": "Segunda mañana"}, "2027-10-03": {"d": "Domingo", "c": "T", "t": "Primera tarde"}, "2027-10-04": {"d": "Lunes", "c": "T", "t": "Segunda tarde"}, "2027-10-05": {"d": "Martes", "c": "N", "t": "Primera noche"}, "2027-10-06": {"d": "Miércoles", "c": "N", "t": "Segunda noche"}, "2027-10-07": {"d": "Jueves", "c": "D", "t": "Primer descanso"}, "2027-10-08": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-10-09": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-10-10": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-10-11": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-10-12": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-10-13": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-10-14": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-10-15": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-10-16": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-10-17": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-10-18": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-10-19": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-10-20": {"d": "Miércoles", "c": "D", "t": "Cuarto descanso"}, "2027-10-21": {"d": "Jueves", "c": "M", "t": "Primera mañana"}, "2027-10-22": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}, "2027-10-23": {"d": "Sábado", "c": "T", "t": "Primera tarde"}, "2027-10-24": {"d": "Domingo", "c": "T", "t": "Segunda tarde"}, "2027-10-25": {"d": "Lunes", "c": "N", "t": "Primera noche"}, "2027-10-26": {"d": "Martes", "c": "N", "t": "Segunda noche"}, "2027-10-27": {"d": "Miércoles", "c": "D", "t": "Primer descanso"}, "2027-10-28": {"d": "Jueves", "c": "D", "t": "Segundo descanso"}, "2027-10-29": {"d": "Viernes", "c": "D", "t": "Tercer descanso"}, "2027-10-30": {"d": "Sábado", "c": "D", "t": "Cuarto descanso"}, "2027-10-31": {"d": "Domingo", "c": "M", "t": "Primera mañana"}, "2027-11-01": {"d": "Lunes", "c": "M", "t": "Segunda mañana"}, "2027-11-02": {"d": "Martes", "c": "T", "t": "Primera tarde"}, "2027-11-03": {"d": "Miércoles", "c": "T", "t": "Segunda tarde"}, "2027-11-04": {"d": "Jueves", "c": "N", "t": "Primera noche"}, "2027-11-05": {"d": "Viernes", "c": "N", "t": "Segunda noche"}, "2027-11-06": {"d": "Sábado", "c": "D", "t": "Primer descanso"}, "2027-11-07": {"d": "Domingo", "c": "D", "t": "Segundo descanso"}, "2027-11-08": {"d": "Lunes", "c": "D", "t": "Tercer descanso"}, "2027-11-09": {"d": "Martes", "c": "D", "t": "Cuarto descanso"}, "2027-11-10": {"d": "Miércoles", "c": "M", "t": "Primera mañana"}, "2027-11-11": {"d": "Jueves", "c": "M", "t": "Segunda mañana"}, "2027-11-12": {"d": "Viernes", "c": "T", "t": "Primera tarde"}, "2027-11-13": {"d": "Sábado", "c": "T", "t": "Segunda tarde"}, "2027-11-14": {"d": "Domingo", "c": "N", "t": "Primera noche"}, "2027-11-15": {"d": "Lunes", "c": "N", "t": "Segunda noche"}, "2027-11-16": {"d": "Martes", "c": "D", "t": "Primer descanso"}, "2027-11-17": {"d": "Miércoles", "c": "D", "t": "Segundo descanso"}, "2027-11-18": {"d": "Jueves", "c": "D", "t": "Tercer descanso"}, "2027-11-19": {"d": "Viernes", "c": "D", "t": "Cuarto descanso"}, "2027-11-20": {"d": "Sábado", "c": "M", "t": "Primera mañana"}, "2027-11-21": {"d": "Domingo", "c": "M", "t": "Segunda mañana"}, "2027-11-22": {"d": "Lunes", "c": "T", "t": "Primera tarde"}, "2027-11-23": {"d": "Martes", "c": "T", "t": "Segunda tarde"}, "2027-11-24": {"d": "Miércoles", "c": "N", "t": "Primera noche"}, "2027-11-25": {"d": "Jueves", "c": "N", "t": "Segunda noche"}, "2027-11-26": {"d": "Viernes", "c": "D", "t": "Primer descanso"}, "2027-11-27": {"d": "Sábado", "c": "D", "t": "Segundo descanso"}, "2027-11-28": {"d": "Domingo", "c": "D", "t": "Tercer descanso"}, "2027-11-29": {"d": "Lunes", "c": "D", "t": "Cuarto descanso"}, "2027-11-30": {"d": "Martes", "c": "M", "t": "Primera mañana"}, "2027-12-01": {"d": "Miércoles", "c": "M", "t": "Segunda mañana"}, "2027-12-02": {"d": "Jueves", "c": "T", "t": "Primera tarde"}, "2027-12-03": {"d": "Viernes", "c": "T", "t": "Segunda tarde"}, "2027-12-04": {"d": "Sábado", "c": "N", "t": "Primera noche"}, "2027-12-05": {"d": "Domingo", "c": "N", "t": "Segunda noche"}, "2027-12-06": {"d": "Lunes", "c": "D", "t": "Primer descanso"}, "2027-12-07": {"d": "Martes", "c": "D", "t": "Segundo descanso"}, "2027-12-08": {"d": "Miércoles", "c": "D", "t": "Tercer descanso"}, "2027-12-09": {"d": "Jueves", "c": "D", "t": "Cuarto descanso"}, "2027-12-10": {"d": "Viernes", "c": "M", "t": "Primera mañana"}, "2027-12-11": {"d": "Sábado", "c": "M", "t": "Segunda mañana"}, "2027-12-12": {"d": "Domingo", "c": "T", "t": "Primera tarde"}, "2027-12-13": {"d": "Lunes", "c": "T", "t": "Segunda tarde"}, "2027-12-14": {"d": "Martes", "c": "N", "t": "Primera noche"}, "2027-12-15": {"d": "Miércoles", "c": "N", "t": "Segunda noche"}, "2027-12-16": {"d": "Jueves", "c": "D", "t": "Primer descanso"}, "2027-12-17": {"d": "Viernes", "c": "D", "t": "Segundo descanso"}, "2027-12-18": {"d": "Sábado", "c": "D", "t": "Tercer descanso"}, "2027-12-19": {"d": "Domingo", "c": "D", "t": "Cuarto descanso"}, "2027-12-20": {"d": "Lunes", "c": "M", "t": "Primera mañana"}, "2027-12-21": {"d": "Martes", "c": "M", "t": "Segunda mañana"}, "2027-12-22": {"d": "Miércoles", "c": "T", "t": "Primera tarde"}, "2027-12-23": {"d": "Jueves", "c": "T", "t": "Segunda tarde"}, "2027-12-24": {"d": "Viernes", "c": "N", "t": "Primera noche"}, "2027-12-25": {"d": "Sábado", "c": "N", "t": "Segunda noche"}, "2027-12-26": {"d": "Domingo", "c": "D", "t": "Primer descanso"}, "2027-12-27": {"d": "Lunes", "c": "D", "t": "Segundo descanso"}, "2027-12-28": {"d": "Martes", "c": "D", "t": "Tercer descanso"}, "2027-12-29": {"d": "Miércoles", "c": "D", "t": "Cuarto descanso"}, "2027-12-30": {"d": "Jueves", "c": "M", "t": "Primera mañana"}, "2027-12-31": {"d": "Viernes", "c": "M", "t": "Segunda mañana"}};
+
+    const fechaEl = document.getElementById("fecha");
+    const btn = document.getElementById("btn");
+    const btnVoz = document.getElementById("btnVoz");
+    const leerVoz = document.getElementById("leerVoz");
+    const box = document.getElementById("box");
+    const meta = document.getElementById("meta");
+    const turno = document.getElementById("turno");
+    const transcriptEl = document.getElementById("transcript");
+
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function hablar(texto) {
+      if (!leerVoz.checked || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = "es-ES";
+      utter.rate = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function formatearFechaES(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function consultar() {
+      const iso = fechaEl.value;
+      const dato = CALENDARIO[iso];
+      if (!dato) {
+        box.className = "resultado D";
+        meta.textContent = iso;
+        turno.textContent = "Solo disponible para 2027";
+        return null;
+      }
+      box.className = `resultado ${dato.c}`;
+      meta.textContent = `${dato.d} · ${formatearFechaES(iso)}`;
+      turno.textContent = dato.t;
+      return dato;
+    }
+
+    function toISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function extraerFechaDeVoz(frase) {
+      const txt = frase.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const base = new Date();
+      if (/\bpasado manana\b/.test(txt)) { base.setDate(base.getDate() + 2); return toISO(base); }
+      if (/\bmanana\b/.test(txt)) { base.setDate(base.getDate() + 1); return toISO(base); }
+      if (/\bayer\b/.test(txt)) { base.setDate(base.getDate() - 1); return toISO(base); }
+      if (/\bhoy\b/.test(txt)) { return toISO(base); }
+
+      const meses = {
+        enero: "01", febrero: "02", marzo: "03", abril: "04",
+        mayo: "05", junio: "06", julio: "07", agosto: "08",
+        septiembre: "09", setiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
+      };
+      const m = txt.match(/(\d{1,2})\s+(?:de\s+)?([a-z]+)(?:\s+(?:de\s+)?(\d{4}))?/);
+      if (!m) return null;
+      const dia = m[1].padStart(2, "0");
+      const mes = meses[m[2]];
+      const anio = m[3] || "2027";
+      return mes ? `${anio}-${mes}-${dia}` : null;
+    }
+
+    btn.addEventListener("click", () => {
+      transcriptEl.textContent = "";
+      consultar();
+    });
+
+    fechaEl.addEventListener("change", () => {
+      transcriptEl.textContent = "";
+      consultar();
+    });
+
+    if (SpeechRecognition) {
+      btnVoz.addEventListener("click", () => {
+        const rec = new SpeechRecognition();
+        rec.lang = "es-ES";
+        rec.interimResults = false;
+        btnVoz.disabled = true;
+        btnVoz.textContent = "🎙️ Escuchando...";
+        rec.start();
+
+        rec.onresult = (event) => {
+          const dicho = event.results[0][0].transcript;
+          transcriptEl.textContent = `Has dicho: "${dicho}"`;
+          const iso = extraerFechaDeVoz(dicho);
+          if (!iso) {
+            meta.textContent = "";
+            turno.textContent = "No he entendido la fecha";
+            hablar("No he entendido la fecha.");
+            return;
+          }
+          fechaEl.value = iso;
+          const data = consultar();
+          if (data) {
+            hablar(`El ${data.d} ${formatearFechaES(iso)} estás de ${data.t}.`);
+          } else {
+            hablar("Esa fecha no está en el cuadrante de 2027.");
+          }
+        };
+
+        rec.onerror = () => {
+          hablar("No he podido activar el micrófono.");
+        };
+
+        rec.onend = () => {
+          btnVoz.disabled = false;
+          btnVoz.textContent = "🎤 Preguntar por voz";
+        };
+      });
+    } else {
+      btnVoz.style.display = "none";
+    }
+
+    consultar();
+  </script>
+</body>
+</html>
